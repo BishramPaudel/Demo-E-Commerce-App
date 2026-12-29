@@ -33,7 +33,6 @@ export function renderProducts(products) {
 
     addCartBtn.addEventListener("click", () => {
       addToCart(product);
-     
     });
   });
 }
