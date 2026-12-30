@@ -11,12 +11,10 @@ export function addToCart(product) {
       title: product.title,
       price: product.price,
       quantity: 1,
-      subtotal: product.price
     };
     cartArr.push(cartObj);
   } else {
     selectedProduct.quantity++;
-    selectedProduct.subtotal= selectedProduct.price * selectedProduct.quantity;
   }
   localStorage.setItem("myCart", JSON.stringify(cartArr));
   renderCart();
@@ -125,9 +123,27 @@ checkoutBtn.addEventListener("click", () => {
 });
 const confirmCheckoutBtn = document.querySelector("#confirm-checkout");
 confirmCheckoutBtn.addEventListener("click", () => {
-  let temp=localStorage.getItem("myCart");
-  temp=JSON.parse(temp);
-  localStorage.setItem("pendingOrders", JSON.stringify(temp));
+  let today = new Date().toLocaleDateString("en-CA");
+
+  let savedOrders = localStorage.getItem("pendingOrders");
+  let pendingOrders = savedOrders ? JSON.parse(savedOrders) : [];
+
+  const orderItems = cartArr.map((item) => ({ ...item }));
+  const totalAmount = cartArr.reduce((sum, item) => {
+    return sum + item.price * item.quantity;
+  }, 0);
+
+  let pendingOrdersObject = {
+    orderId: `ORD-${Date.now()}`,
+    date: today,
+    status: "Pending",
+    items: orderItems,
+    totalBill: totalAmount,
+  };
+
+  pendingOrders.push(pendingOrdersObject);
+
+  localStorage.setItem("pendingOrders", JSON.stringify(pendingOrders));
 
   cartArr = [];
   localStorage.removeItem("myCart");
@@ -148,10 +164,75 @@ clearCartBtn.addEventListener("click", () => {
   localStorage.removeItem("myCart");
   renderCart();
 });
-const pendingOrdersBtn=document.querySelector("#orders-toggle");
-pendingOrdersBtn.addEventListener("click",()=>{
-    let pendingOrders=localStorage.getItem("pendingOrders");
-    pendingOrders=JSON.parse(pendingOrders);
-    console.log(pendingOrders);
+
+const pendingOrdersBtn = document.querySelector("#orders-toggle");
+
+pendingOrdersBtn.addEventListener("click", () => {
+  const pendingItems = document.querySelector("#pending-items");
+
+  pendingItems.replaceChildren();
+
+  let savedOrders = localStorage.getItem("pendingOrders");
+  const temp = savedOrders ? JSON.parse(savedOrders) : [];
+
+  if (temp.length === 0) {
+    pendingItems.innerHTML = `<h1>No Pending Orders</h1>`;
+  } else {
+    temp.forEach((order) => {
+      const orderContainer=document.createElement("div");
+
+      const orderId = document.createElement("h3");
+      orderId.textContent = `Order ID: ${order.orderId}`;
+
+      const date = document.createElement("h4");
+      date.textContent = `Date: ${order.date}`;
+
+      const status = document.createElement("h4");
+      status.textContent = `Status: ${order.status}`;
+
+      orderContainer.append(orderId, date, status);
+
+      //Table part
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const tbody = document.createElement("tbody");
+
+      const headerRow = document.createElement("tr");
+      const headers = ["Product", "Quantity", "Subtotal"];
+
+      headers.forEach((title) => {
+        const th = document.createElement("th");
+        th.textContent = title;
+        headerRow.appendChild(th);
+      });
+
+      thead.appendChild(headerRow);
+
+      function addItemRow(product, quantity, subtotal) {
+        const row = document.createElement("tr");
+
+        const values = [product, quantity, subtotal];
+        values.forEach((val) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          row.appendChild(td);
+        });
+
+        tbody.appendChild(row);
+      }
+
+      order.items.forEach((item) => {
+        addItemRow(item.title, item.quantity, item.price * item.quantity);
+      });
+      table.append(thead, tbody);
+      orderContainer.appendChild(table);
+
+      const pendingPrice = document.createElement("h4");
+      pendingPrice.textContent = `Total: ${order.totalBill.toFixed(2)}`;
+
+      orderContainer.appendChild(pendingPrice);
+      pendingItems.appendChild(orderContainer);
     });
+  }
+});
 renderCart();
