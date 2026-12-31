@@ -54,6 +54,13 @@ function renderCart() {
     const subTotal = document.createElement("p");
     subTotal.textContent = `Subtotal: ${(price * quantity).toFixed(2)}`;
 
+    name.classList.add("product-name");
+    amount.classList.add("product-price");
+    qty.classList.add("product-quantity");
+    subTotal.classList.add("product-subtotal");
+
+    const quantityControls = document.createElement("div");
+
     const minusBtn = document.createElement("button");
     minusBtn.textContent = "-";
 
@@ -66,7 +73,15 @@ function renderCart() {
       increaseProductQuantity(product);
     });
 
-    cartProduct.append(name, amount, qty, subTotal, minusBtn, plusBtn);
+    minusBtn.classList.add("quantity-btn");
+    plusBtn.classList.add("quantity-btn");
+
+    quantityControls.append(qty, minusBtn, plusBtn);
+    quantityControls.classList.add("quantity-controls");
+
+    cartProduct.classList.add("cart-product");
+
+    cartProduct.append(name, amount, quantityControls, subTotal);
     cartItems.appendChild(cartProduct);
   });
 
@@ -179,7 +194,8 @@ pendingOrdersBtn.addEventListener("click", () => {
     pendingItems.innerHTML = `<h1>No Pending Orders</h1>`;
   } else {
     temp.forEach((order) => {
-      const orderContainer=document.createElement("div");
+      const orderContainer = document.createElement("div");
+      orderContainer.classList.add("order-card");
 
       const orderId = document.createElement("h3");
       orderId.textContent = `Order ID: ${order.orderId}`;

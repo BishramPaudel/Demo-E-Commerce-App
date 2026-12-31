@@ -8,6 +8,7 @@ export function renderProducts(products) {
   products.forEach((product) => {
     const { title, price, category, thumbnail, rating } = product;
     let box = document.createElement("div");
+    box.classList.add("product-card");
     let pic = document.createElement("img");
     pic.src = thumbnail;
     pic.alt = title;
@@ -20,7 +21,7 @@ export function renderProducts(products) {
     addCartBtn.textContent = "Add to Cart";
 
     name.textContent = title;
-    sector.textContent = category;
+    sector.textContent = category.toUpperCase();
     productPrice.innerHTML = formatPrice(price);
     rate.textContent = rating;
 
