@@ -41,6 +41,9 @@ function increaseProductQuantity(productObject) {
 function renderCart() {
   let cartItems = document.querySelector("#cart-items");
   cartItems.replaceChildren();
+  if (cartArr.length === 0) {
+    cartItems.innerHTML = `<h1>No items in the cart</h1>`;
+  }
 
   cartArr.forEach((product) => {
     let cartProduct = document.createElement("div");
@@ -177,6 +180,7 @@ const clearCartBtn = document.querySelector("#clear-cart");
 clearCartBtn.addEventListener("click", () => {
   cartArr = [];
   localStorage.removeItem("myCart");
+
   renderCart();
 });
 
